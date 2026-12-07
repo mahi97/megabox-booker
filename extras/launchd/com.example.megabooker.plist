@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- macOS LaunchAgent (optional). Edit the paths, then:
+     cp extras/launchd/com.example.megabooker.plist ~/Library/LaunchAgents/
+     launchctl load ~/Library/LaunchAgents/com.example.megabooker.plist
+     Stop: megabooker disarm (or launchctl unload ...). KeepAlive only restarts on a crash;
+     the supervisor itself refuses to book twice. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.example.megabooker</string>
+  <key>WorkingDirectory</key><string>/Users/YOU/megabox-booker</string>
+  <key>ProgramArguments</key><array>
+    <string>/Users/YOU/megabox-booker/.venv/bin/megabooker</string>
+    <string>--config</string><string>/Users/YOU/megabox-booker/config.toml</string>
+    <string>arm</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+  <key>StandardOutPath</key><string>/Users/YOU/megabox-booker/state/launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/YOU/megabox-booker/state/launchd.log</string>
+</dict></plist>

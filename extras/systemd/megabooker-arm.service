@@ -1,0 +1,19 @@
+# systemd USER unit (optional). Install:
+#   mkdir -p ~/.config/systemd/user && cp extras/systemd/megabooker-arm.service ~/.config/systemd/user/
+#   edit WorkingDirectory/ExecStart paths, then:
+#   systemctl --user daemon-reload && systemctl --user enable --now megabooker-arm
+#   loginctl enable-linger $USER     # keep running after logout
+# The supervisor refuses to start again after booker.done / booker.paying / booker.stopped, so
+# Restart=on-failure never causes a second booking.
+[Unit]
+Description=megabooker supervisor (booker + keepalive + health)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/megabox-booker
+ExecStart=%h/megabox-booker/.venv/bin/megabooker --config %h/megabox-booker/config.toml arm
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

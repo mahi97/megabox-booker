@@ -1,0 +1,56 @@
+# Smoke test 1: megabooker --config examples/daejeon-dolby.toml dry-run   (8 adults, no login, hold requests blocked)
+2026-12-06 02:14:06 theater 대전신세계아트앤사이언스 (0028); movie 듄; hall dolby; dates ['20261207']; tickets {'adult': 8}; mode DRY-RUN
+2026-12-06 02:14:11 hall 0028/07 'DOLBY CINEMA [Laser]': 313 seats, scores=csv:0028_07_dolby_example.csv, top 60 + cache 2000 ranked in 4238 ms
+2026-12-06 02:14:11 warm-up done in 4.5s (1 hall(s))
+2026-12-06 02:14:12 login status: N
+2026-12-06 02:14:16 booking page ready
+2026-12-06 02:14:16 SHOWTIMES APPEARED: [('20261207', '11:00'), ('20261207', '14:10'), ('20261207', '17:20'), ('20261207', '20:30')]
+2026-12-06 02:14:16 TIMING detect 92
+2026-12-06 02:14:17 TIMING plan 1738
+2026-12-06 02:14:17 plan: 20261207 20:30 best=98.3464 pen=1.5 adj=96.8464 n=50; 20261207 17:20 best=95.8464 pen=0.0 adj=95.8464 n=50
+2026-12-06 02:14:17 entering 20261207 20:30 playSchdlNo=2612070028004 netfnlAdoptAt=N restSeatCnt=313
+2026-12-06 02:14:18 seat map loaded in 0.3s
+2026-12-06 02:14:18 TIMING enter-seatmap 262
+2026-12-06 02:14:18 20261207 20:30: free=313 candidates=50 captchaAdoptAt=N
+2026-12-06 02:14:18 TIMING select 422
+2026-12-06 02:14:18 TIMING detect-to-selected 2448
+2026-12-06 02:14:18 SELECTED [4+4] H12-H15 + I12-I15 value=98.3464 page-rank=1 clicks=H12 H14 I12 I14
+{"dry_run": true, "playSchdlNo": "2612070028004", "date": "20261207", "time": "20:30", "hall": "DOLBY CINEMA [Laser]", "shape": "4+4", "label": "H12-H15 + I12-I15", "value": 98.3464, "score": 98.5, "ranking_page_rank": 1, "clicks": ["H12", "H14", "I12", "I14"], "screenshot": "state/selected_20261206_021418.png"}
+
+# Smoke test 2: same hall/date, tickets adult=2 youth=1, automatic group sizes (odd-count single-seat rule, live)
+2026-12-06 02:14:31 theater 대전신세계아트앤사이언스 (0028); movie 듄; hall dolby; dates ['20261207']; tickets {'adult': 2, 'youth': 1}; mode DRY-RUN
+2026-12-06 02:14:31 hall 0028/07 'DOLBY CINEMA [Laser]': 313 seats, scores=csv:0028_07_dolby_example.csv, top 60 + cache 2000 ranked in 228 ms
+2026-12-06 02:14:31 warm-up done in 0.4s (1 hall(s))
+2026-12-06 02:14:32 login status: N
+2026-12-06 02:14:36 booking page ready
+2026-12-06 02:14:36 SHOWTIMES APPEARED: [('20261207', '11:00'), ('20261207', '14:10'), ('20261207', '17:20'), ('20261207', '20:30')]
+2026-12-06 02:14:36 TIMING detect 100
+2026-12-06 02:14:36 TIMING plan 149
+2026-12-06 02:14:36 plan: 20261207 17:20 best=98.412 pen=0.0 adj=98.412 n=50; 20261207 20:30 best=99.412 pen=1.5 adj=97.912 n=50
+2026-12-06 02:14:36 entering 20261207 17:20 playSchdlNo=2612070028003 netfnlAdoptAt=N restSeatCnt=307
+2026-12-06 02:14:36 seat map loaded in 0.3s
+2026-12-06 02:14:36 TIMING enter-seatmap 311
+2026-12-06 02:14:36 20261207 17:20: free=307 candidates=50 captchaAdoptAt=N
+2026-12-06 02:14:37 TIMING select 251
+2026-12-06 02:14:37 TIMING detect-to-selected 741
+2026-12-06 02:14:37 SELECTED [3] H11-H13 value=98.412 page-rank=8 clicks=H12 H11
+{"dry_run": true, "playSchdlNo": "2612070028003", "date": "20261207", "time": "17:20", "hall": "DOLBY CINEMA [Laser]", "shape": "3", "label": "H11-H13", "value": 98.412, "score": 98.6667, "ranking_page_rank": 8, "clicks": ["H12", "H11"], "screenshot": "state/selected_20261206_021437.png"}
+
+# Smoke test 3 (after the review fixes): same command as test 1
+2026-12-06 02:37:35 theater 대전신세계아트앤사이언스 (0028); movie 듄; hall dolby; dates ['20261207']; tickets {'adult': 8}; mode DRY-RUN
+2026-12-06 02:37:39 hall 0028/07 'DOLBY CINEMA [Laser]': 313 seats, scores=csv:0028_07_dolby_example.csv, top 60 + cache 2000 ranked in 4331 ms
+2026-12-06 02:37:39 warm-up done in 4.4s (1 hall(s))
+2026-12-06 02:37:40 login status: N
+2026-12-06 02:37:44 booking page ready
+2026-12-06 02:37:44 SHOWTIMES APPEARED: [('20261207', '11:00'), ('20261207', '14:10'), ('20261207', '17:20'), ('20261207', '20:30')]
+2026-12-06 02:37:44 TIMING detect 119
+2026-12-06 02:37:46 TIMING plan 1919
+2026-12-06 02:37:46 plan: 20261207 20:30 best=98.3464 pen=1.5 adj=96.8464 n=50; 20261207 17:20 best=95.8464 pen=0.0 adj=95.8464 n=50
+2026-12-06 02:37:46 entering 20261207 20:30 playSchdlNo=2612070028004 netfnlAdoptAt=N restSeatCnt=313
+2026-12-06 02:37:46 seat map loaded in 0.3s
+2026-12-06 02:37:46 TIMING enter-seatmap 259
+2026-12-06 02:37:46 20261207 20:30: free=313 candidates=50 captchaAdoptAt=N
+2026-12-06 02:37:47 TIMING select 431
+2026-12-06 02:37:47 TIMING detect-to-selected 2631
+2026-12-06 02:37:47 SELECTED [4+4] H12-H15 + I12-I15 value=98.3464 page-rank=1 clicks=H12 H14 I12 I14
+{"dry_run": true, "playSchdlNo": "2612070028004", "date": "20261207", "time": "20:30", "hall": "DOLBY CINEMA [Laser]", "shape": "4+4", "label": "H12-H15 + I12-I15", "value": 98.3464, "score": 98.5, "ranking_page_rank": 1, "clicks": ["H12", "H14", "I12", "I14"], "screenshot": "state/selected_20261206_023747.png"}

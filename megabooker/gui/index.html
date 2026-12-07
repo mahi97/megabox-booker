@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Megabooker</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--line:#d8dde4;--fg:#18202b;--muted:#5c6a7b;--acc:#0f7f6b;--warn:#b5520b;--bad:#b3261e;--ok:#1b7f3b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1828;--panel:#16233a;--line:#2a3c57;--fg:#e8eef6;--muted:#9aabc1;--acc:#6fe0c8;--warn:#f1a95b;--bad:#ff8a80;--ok:#7ddc96}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:2}
+header b{margin-right:12px}nav button{background:none;border:1px solid var(--line);color:var(--fg);border-radius:99px;padding:5px 12px;cursor:pointer}
+nav button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}#rescueTab{display:none;border-color:var(--bad);color:var(--bad)}
+main{max-width:980px;margin:0 auto;padding:16px;display:grid;gap:16px}section.page{display:none;gap:16px}section.page.on{display:grid}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px;min-width:0}
+h2{margin:0;font-size:18px}label{display:grid;gap:3px;font-size:13px;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+button.act{background:var(--acc);color:var(--bg);border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}
+button.sec{background:none;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:7px 12px;cursor:pointer}
+button.danger{background:var(--bad);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+.muted{color:var(--muted);font-size:13px}.err{color:var(--bad)}.okc{color:var(--ok)}.warn{color:var(--warn)}
+pre{white-space:pre-wrap;word-break:break-word;font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);border-radius:6px;padding:8px;max-height:320px;overflow:auto;margin:0}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:12px}
+img.qr{max-width:260px;width:100%;background:#fff;border-radius:8px}iframe{width:100%;height:75vh;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+</style></head><body>
+<header><b>Megabooker</b><nav>
+<button data-p="setup" class="on">Setup</button><button data-p="login">Login</button><button data-p="rank">Ranking</button>
+<button data-p="dash">Dashboard</button><button data-p="rescue" id="rescueTab">Rescue!</button></nav></header>
+<main>
+<section class="page on" id="p-setup">
+ <div class="card"><h2>Theater</h2>
+  <div class="row"><label>Search<input id="thq" placeholder="e.g. 대전신세계 / 코엑스"></label>
+  <label>Theater<select id="thsel"></select></label></div>
+  <div class="muted" id="thinfo"></div></div>
+ <div class="card"><h2>Movie, hall, dates</h2>
+  <div class="row"><label>Look at date<select id="schdate"></select></label>
+  <label>Movie on sale (or type below)<select id="movsel"><option value="">-</option></select></label></div>
+  <div class="row"><label>Title keyword<input id="f_movie_title"></label><label>movieNo (optional)<input id="f_movie_movie_no"></label>
+  <label>Hall filter<input id="f_hall_filter" list="hallf"><datalist id="hallf"></datalist></label></div>
+  <div class="muted" id="hallsinfo"></div>
+  <div class="row"><label>Date(s), comma-separated<input id="f_show_dates" placeholder="2026-12-20"></label></div></div>
+ <div class="card"><h2>Showtime rules</h2><div class="row">
+  <label>Earliest start<input id="f_show_earliest"></label><label>Latest start (excl., 24:00+ ok)<input id="f_show_latest"></label>
+  <label>Preferred: first show at/after<input id="f_show_preferred_after"></label>
+  <label>Early penalty<input id="f_show_early_penalty" type="number" step="0.1"></label><label>Later-show step<input id="f_show_later_step" type="number" step="0.1"></label>
+  <label>Later-date step<input id="f_show_date_step" type="number" step="0.1"></label></div></div>
+ <div class="card"><h2>Tickets (max 8)</h2><div class="row">
+  <label>Adult<input id="f_tickets_adult" type="number" min="0" max="8"></label><label>Youth<input id="f_tickets_youth" type="number" min="0" max="8"></label>
+  <label>Senior<input id="f_tickets_senior" type="number" min="0" max="8"></label></div>
+  <div class="muted">Only adult tickets have been verified live; youth/senior use the same '+' buttons but are untested.</div></div>
+ <div class="card"><h2>Seat preferences</h2><div class="row">
+  <label>Group penalty<input id="f_seats_group_penalty" type="number" step="0.1"></label><label>Spread weight<input id="f_seats_spread_weight" type="number" step="0.1"></label>
+  <label>Trapped-gap weight<input id="f_seats_gap_weight" type="number" step="0.1"></label><label>Allowed group sizes (e.g. 2,3,4,8; blank=auto)<input id="f_seats_allowed_group_sizes"></label>
+  <label>Ideal point x (0-1)<input id="f_seats_ideal_x" type="number" step="0.01"></label><label>Ideal point y (0 front, 1 back)<input id="f_seats_ideal_y" type="number" step="0.01"></label>
+  <label>Custom score CSV (optional)<input id="f_seats_score_csv"></label><label>Include wheelchair seats<select id="f_seats_include_wheelchair"><option value="false">no</option><option value="true">yes</option></select></label></div></div>
+ <div class="card"><h2>Booking, payment, alerts</h2><div class="row">
+  <label>Auto-buy only if in empty-hall top N<input id="f_booking_auto_buy_top" type="number" min="0"></label>
+  <label>Poll interval s<input id="f_booking_poll_interval" type="number" step="0.5" min="1"></label>
+  <label>Payment<select id="f_payment_mode"><option value="stop">stop at payment (hold, ask me)</option><option value="joongangpay">JoongAng Pay + PIN keypad</option></select></label>
+  <label>Alerts<select id="f_alerts_service"><option>none</option><option>pushover</option><option>ntfy</option></select></label>
+  <label>ntfy server<input id="f_alerts_ntfy_server"></label><label>ntfy topic<input id="f_alerts_ntfy_topic"></label></div>
+  <div class="btns"><button class="act" id="save">Validate and save</button><span id="saveres"></span></div></div>
+ <div class="card"><h2>Secrets (write-only)</h2><div class="muted" id="secstate"></div><div class="row">
+  <label>JoongAng Pay PIN<input id="s_pin" type="password" autocomplete="off" inputmode="numeric"></label>
+  <label>Pushover user key<input id="s_pu" type="password" autocomplete="off"></label><label>Pushover app token<input id="s_pt" type="password" autocomplete="off"></label></div>
+  <div class="btns"><button class="sec" id="savesec">Save secrets</button><button class="sec" id="delpin">Delete saved PIN</button><span id="secres"></span></div></div>
+</section>
+
+<section class="page" id="p-login"><div class="card"><h2>Login</h2>
+ <div class="btns"><button class="act" id="lgk">Start Kakao QR login</button><button class="sec" id="lgn">Naver QR login</button></div>
+ <div id="lgstate" class="muted"></div>
+ <img class="qr" id="lgqr" alt="" hidden>
+ <div id="lglink"></div>
+ <div class="muted">Phone only? Copy the link and send it to yourself in KakaoTalk (나와의 채팅), then open it inside KakaoTalk. Your Megabox account must be linked to Kakao (간편로그인 연동).</div>
+ <pre id="lglog"></pre></div></section>
+
+<section class="page" id="p-rank"><div class="card"><h2>Ranking preview</h2>
+ <div class="row"><label>Top N<input id="rtop" type="number" value="24" min="1" max="200"></label>
+ <label>Availability<select id="rlive"><option value="0">empty hall</option><option value="1">live seat map</option></select></label></div>
+ <div class="btns"><button class="act" id="rgo">Show</button><span class="muted">Uses the saved config; fetches one public seat map.</span></div></div>
+ <iframe id="rframe" title="ranking"></iframe></section>
+
+<section class="page" id="p-dash"><div class="card"><h2>Supervisor</h2>
+ <div class="btns"><button class="act" id="arm">Arm</button><button class="sec" id="disarm">Disarm</button><button class="sec" id="talarm">Test alarm</button><span id="dres"></span></div>
+ <div id="dstate"></div></div>
+ <div class="card"><h2>Booker log</h2><pre id="dlog"></pre></div></section>
+
+<section class="page" id="p-rescue"><div class="card"><h2>Rescue: the booker is holding seats and needs you</h2>
+ <div id="rsstate"></div>
+ <div class="btns"><button class="sec" data-c="status">status</button><button class="sec" data-c="extend">extend</button>
+ <button class="sec" data-c="retry-pin">retry-pin</button><button class="act" data-c="pay">pay</button><button class="sec" data-c="pay force" id="payforce">pay force</button>
+ <button class="danger" data-c="release">release</button><button class="sec" data-c="quit">quit</button></div>
+ <div class="row"><label>PIN for the open payment popup (6 digits, write-only)<input id="rspin" type="password" autocomplete="off" inputmode="numeric" maxlength="6"></label></div>
+ <div class="btns"><button class="sec" id="rspinbtn">type this PIN</button></div>
+ <div class="muted">payment.mode = stop: 'pay' first unblocks the payment request and clicks pay, then the JoongAng Pay popup opens; then send the PIN (here, or retry-pin for the saved one).</div>
+ <div id="rsres" class="muted"></div><img id="rsshot" alt="latest screenshot" style="max-width:100%" hidden></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(path,body){const h={'X-Megabooker':'1'};   /* token (if any) travels in an HttpOnly cookie */
+ const o=body===undefined?{headers:h}:{method:'POST',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify(body)};
+ const r=await fetch(path,o);const j=await r.json().catch(()=>({error:'bad response'}));if(!r.ok&&!j.error)j.error='HTTP '+r.status;return j;}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+b.dataset.p));});
+let CFG=null;
+const FIELDS=[...document.querySelectorAll('[id^=f_]')].map(e=>e.id);
+function getf(id){const [_,sec,...k]=id.split('_');return [sec,k.join('_')];}
+async function loadCfg(){const j=await api('/api/config');CFG=j.config;
+ for(const id of FIELDS){const [s,k]=getf(id);let v=CFG[s]?.[k];if(Array.isArray(v))v=v.join(',');$(id).value=v??'';}
+ $('hallf').innerHTML=j.hall_filters.map(f=>`<option value="${f}">`).join('')+'<option value="regex:">';
+ $('secstate').textContent=`PIN saved: ${j.secrets.pin_saved?'yes':'no'} · Pushover keys saved: ${j.secrets.pushover_saved?'yes':'no'}`;
+ $('saveres').innerHTML=j.errors.length?'<span class="err">'+j.errors.map(esc).join('<br>')+'</span>':'';
+ if(CFG.theater.brch_no){$('thinfo').textContent=`current: ${CFG.theater.name} (${CFG.theater.brch_no})`;loadSched(CFG.theater.brch_no,'');}}
+function collect(){const c=JSON.parse(JSON.stringify(CFG));
+ for(const id of FIELDS){const [s,k]=getf(id);const old=CFG[s][k];let v=$(id).value;
+  if(Array.isArray(old))v=v.split(',').map(x=>x.trim()).filter(Boolean).map(x=>k==='allowed_group_sizes'?parseInt(x):x);
+  else if(typeof old==='number')v=v===''?old:Number(v);else if(typeof old==='boolean')v=v==='true';c[s][k]=v;}
+ const t=$('thsel').value;if(t){const o=$('thsel').selectedOptions[0];c.theater={name:o.dataset.name,brch_no:t};}return c;}
+$('save').onclick=async()=>{const j=await api('/api/config',{config:collect()});
+ $('saveres').innerHTML=j.ok?'<span class="okc">saved</span>':'<span class="err">'+(j.errors||[j.error]).map(esc).join('<br>')+'</span>';if(j.ok)loadCfg();};
+let thT=null;$('thq').oninput=()=>{clearTimeout(thT);thT=setTimeout(async()=>{const j=await api('/api/theaters?q='+encodeURIComponent($('thq').value));
+ $('thsel').innerHTML=(j.theaters||[]).map(t=>`<option value="${t.brch_no}" data-name="${esc(t.name)}">${esc(t.name)} (${t.brch_no})</option>`).join('');
+ if(j.error)$('thinfo').textContent=j.error;if($('thsel').value)loadSched($('thsel').value,'');},350);};
+$('thsel').onchange=()=>loadSched($('thsel').value,'');
+$('schdate').onchange=()=>loadSched($('thsel').value||CFG.theater.brch_no,$('schdate').value);
+async function loadSched(no,date){if(!no)return;const j=await api(`/api/schedule?brch_no=${no}&date=${date}`);if(j.error){$('hallsinfo').textContent=j.error;return;}
+ if(!date)$('schdate').innerHTML=j.dates.map(d=>`<option ${d===j.date?'selected':''}>${d}</option>`).join('');
+ $('movsel').innerHTML='<option value="">-</option>'+j.movies.map(([n,no])=>`<option value="${no}" data-n="${esc(n)}">${esc(n)}</option>`).join('');
+ $('hallsinfo').textContent='halls here: '+j.halls.join(' · ');}
+$('movsel').onchange=()=>{const o=$('movsel').selectedOptions[0];if(o.value){$('f_movie_title').value=o.dataset.n;$('f_movie_movie_no').value=o.value;}};
+$('savesec').onclick=async()=>{const j=await api('/api/secrets',{pin:$('s_pin').value,pushover_user:$('s_pu').value,pushover_token:$('s_pt').value});
+ $('s_pin').value=$('s_pu').value=$('s_pt').value='';$('secres').textContent=j.ok?'saved: '+j.saved.join(', '):j.error;loadCfg();};
+$('delpin').onclick=async()=>{const j=await api('/api/secrets',{delete_pin:true});$('secres').textContent=j.ok?'PIN deleted':j.error;loadCfg();};
+async function login(m){const j=await api('/api/login',{method:m});$('lgstate').textContent=j.ok?'starting...':j.error;}
+$('lgk').onclick=()=>login('kakao-qr');$('lgn').onclick=()=>login('naver-qr');
+async function pollLogin(){const j=await api('/api/login');const s=j.status||{};
+ $('lgstate').innerHTML=`state: <b>${esc(s.state||'idle')}</b> ${esc(s.note||'')} · saved session: ${j.auth_present?'yes':'no'}${j.logged_out_flag?' <span class="err">(keepalive saw a logout)</span>':''}`;
+ $('lgqr').hidden=!j.qr;if(j.qr)$('lgqr').src=j.qr;
+ $('lglink').innerHTML=j.link?`<a href="${esc(j.link)}" target="_blank" rel="noopener">${esc(j.link)}</a> <button class="sec" id="cpl">copy</button>`:'';
+ if(j.link)$('cpl').onclick=()=>navigator.clipboard.writeText(j.link);$('lglog').textContent=(j.log||[]).join('\n');}
+$('rgo').onclick=()=>{$('rframe').src=`/rank.html?top=${Math.min(200,Math.max(1,+$('rtop').value||24))}&live=${$('rlive').value}`;};
+$('arm').onclick=async()=>{const j=await api('/api/arm',{});$('dres').textContent=j.ok?'armed':j.error;};
+$('disarm').onclick=async()=>{const j=await api('/api/disarm',{});$('dres').textContent=j.ok?'disarm requested':j.error;};
+$('talarm').onclick=async()=>{const j=await api('/api/test-alarm',{});$('dres').textContent=j.ok?'alarm sent':(j.error||'alarm failed (see config/secrets)');};
+async function pollDash(){const j=await api('/api/status');const s=j.supervisor||{};
+ const mk=Object.entries(j.markers||{}).map(([k,v])=>`<span class="pill warn">${esc(k)}: ${esc(v)}</span>`).join(' ');
+ const pr=(j.health?.problems||[]).map(p=>`<div class="err">${esc(p)}</div>`).join('');
+ $('dstate').innerHTML=`<div>supervisor: <b>${j.running?'running':'not running'}</b> · state ${esc(s.state||'-')} · updated ${esc(s.updated||'-')}</div>
+ <div>login: ${j.logged_out?'<span class="err">LOGGED OUT</span>':'<span class="okc">ok (no logout seen)</span>'} · last poll ${esc(j.last_poll?.at||'-')}</div>
+ <div>booker process: ${j.booker_running?'<b>running</b> (pid '+esc(j.booker_running)+')':'not running'}</div><div>${mk}</div><div>health ${esc(j.health?.checked||'-')} ${pr||'<span class="okc">no problems</span>'}</div>`;
+ $('dlog').textContent=(j.logs?.booker||[]).join('\n');if(j.lan)$('payforce').style.display='none';$('rescueTab').style.display=j.rescue_active?'inline-block':'none';}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const c=b.dataset.c;
+ if((c==='pay'||c==='pay force'||c==='release')&&!confirm(`Send '${c}' to the booker?`))return;
+ const j=await api('/api/rescue',{cmd:c});$('rsres').textContent=j.ok?`sent '${c}'`:j.error;});
+$('rspinbtn').onclick=async()=>{const pin=$('rspin').value;$('rspin').value='';
+ if(!/^\d{6}$/.test(pin)){$('rsres').textContent='PIN must be exactly 6 digits';return;}
+ const j=await api('/api/rescue',{cmd:'pin',pin});$('rsres').textContent=j.ok?'PIN sent':j.error;};
+async function pollRescue(){const j=await api('/api/rescue');if(!j.status){$('rsstate').textContent='no rescue in progress';return;}const s=j.status;
+ $('rsstate').innerHTML=`<div class="${j.active?'err':''}"><b>${esc(s.reason)}</b></div><div>seats ${esc(s.seats)} · ${esc(s.show_time)} · about ${Math.floor((s.seconds_left_estimate||0)/60)} min left · state ${esc(s.state)}</div>
+ <div class="muted">last result: ${esc(JSON.stringify(s.last_result))}</div><div class="muted">messages: ${esc((s.last_messages||[]).join(' | '))}</div>`;
+ $('rsshot').hidden=!j.screenshot;if(j.screenshot)$('rsshot').src=j.screenshot;}
+loadCfg();setInterval(()=>{pollDash();pollLogin();pollRescue();},2500);pollDash();pollLogin();pollRescue();
+</script></body></html>

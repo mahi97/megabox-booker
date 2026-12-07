@@ -1,0 +1,14 @@
+2026-12-06 02:13:59 ranked in 1102 ms (csv:0028_07_dolby_example.csv, 8 tickets, empty hall)
+  1. value  98.35  score  98.50  [4+4    ] H12-H15 + I12-I15            clicks H12 H14 I12 I14
+  2. value  97.45  score  98.00  [6+2    ] H10-H15 + I12-I13            clicks H10 H12 H14 I12
+  3. value  97.45  score  98.00  [6+2    ] H12-H17 + I14-I15            clicks H12 H14 H16 I14
+  4. value  97.35  score  97.50  [4+4    ] G12-G15 + H12-H15            clicks G12 G14 H12 H14
+  5. value  97.33  score  97.50  [4+2+2  ] G12-G13 + H12-H15 + I12-I13  clicks G12 H12 H14 I12
+  6. value  97.33  score  97.50  [4+2+2  ] G14-G15 + H12-H15 + I14-I15  clicks G14 H12 H14 I14
+  7. value  97.22  score  97.50  [4+2+2  ] G12-G13 + H12-H15 + I14-I15  clicks G12 H12 H14 I14
+  8. value  97.22  score  97.50  [4+2+2  ] G14-G15 + H12-H15 + I12-I13  clicks G14 H12 H14 I12
+  9. value  97.18  score  98.00  [6+2    ] H10-H15 + I14-I15            clicks H10 H12 H14 I14
+ 10. value  97.18  score  98.00  [6+2    ] H12-H17 + I12-I13            clicks H12 H14 H16 I12
+ 11. value  97.18  score  97.75  [4+4    ] H10-H13 + I12-I15            clicks H10 H12 I12 I14
+ 12. value  97.18  score  97.75  [4+4    ] H14-H17 + I12-I15            clicks H14 H16 I12 I14
+2026-12-06 02:13:59 wrote examples/ranking_daejeon_dolby_8.html

@@ -1,0 +1,34 @@
+# Smoke-test config: Megabox 대전신세계아트앤사이언스, DOLBY CINEMA (hall 07).
+# Uses the bundled hand-rated seat scores for this hall (examples of a custom per-hall CSV).
+[theater]
+name = "대전신세계아트앤사이언스"
+brch_no = "0028"
+
+[movie]
+title = "듄"
+movie_no = "21058504"        # pinned: a 1-character keyword is too ambiguous
+
+[hall]
+filter = "dolby"
+
+[show]
+dates = ["2026-12-07"]
+earliest = "16:00"
+latest = "23:00"
+preferred_after = "17:00"
+
+[tickets]
+adult = 8
+
+[seats]
+allowed_group_sizes = [2, 3, 4, 8]
+score_csv = "../megabooker/data/halls/0028_07_dolby_example.csv"
+
+[booking]
+auto_buy_top = 60
+
+[payment]
+mode = "stop"
+
+[alerts]
+service = "none"

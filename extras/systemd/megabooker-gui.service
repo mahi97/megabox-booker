@@ -1,0 +1,11 @@
+# Optional: keep the local web UI running (127.0.0.1 only). Same install steps as megabooker-arm.service.
+[Unit]
+Description=megabooker local web UI
+
+[Service]
+WorkingDirectory=%h/megabox-booker
+ExecStart=%h/megabox-booker/.venv/bin/megabooker --config %h/megabox-booker/config.toml gui --no-browser
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

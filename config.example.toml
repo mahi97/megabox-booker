@@ -1,0 +1,73 @@
+# megabooker configuration (TOML). Copy to config.toml and edit, or run `megabooker setup`
+# (terminal wizard) / `megabooker gui` (web form). Validate with `megabooker doctor`.
+# Secrets never go here: the PIN and Pushover keys live in state/ (see README).
+
+[theater]
+name = "대전신세계"          # fuzzy-matched against https://www.megabox.co.kr/theater/list
+brch_no = ""                 # or the exact 4-digit branch number, e.g. "0028" (wins over name)
+
+[movie]
+title = "아바타"             # keyword (>= 2 chars) of the Korean or English title
+movie_no = ""                # or the movie number (wins over title). If the keyword matches more than
+                             # one movie the booker refuses to start and lists the candidates.
+
+[hall]
+# REQUIRED (no default): any | dolby | imax | 4dx | comfort | regex:<pattern>
+# matched against the schedule's hall name + kind code, e.g. "DOLBY CINEMA [Laser] DBC",
+# "르 리클라이너 8관 RCL", "컴포트 1관 [Laser]_Screen1 CFT". `megabooker doctor` lists what matches.
+filter = "dolby"
+
+[show]
+dates = ["2026-12-20"]       # one or more, in preference order (YYYY-MM-DD)
+earliest = "16:00"           # eligible starts: earliest <= start < latest
+latest = "23:00"             # Megabox writes after-midnight shows as 24:00+, e.g. "26:00" allows 25:35
+preferred_after = "17:00"    # the earliest show starting at/after this gets penalty 0
+early_penalty = 3.0          # eligible shows before preferred_after (seat-value points)
+later_step = 1.5             # each later show after the preferred one
+date_step = 5.0              # each later date in `dates`
+early_wait_s = 120           # if only early shows are listed, wait this long for more to appear
+
+[tickets]                    # total 1..8 (Megabox maximum per booking)
+adult = 8
+youth = 0                    # 청소년 - not verified live (see README limitations)
+senior = 0                   # 경로   - not verified live
+
+[seats]
+# value = mean seat score - group_penalty*(groups-1) - spread_weight*max(0, spread-min) - gap_weight*trapped
+group_penalty = 0.5
+spread_weight = 1.0
+gap_weight = 1.5
+allowed_group_sizes = []     # e.g. [2, 3, 4, 8]; [] = automatic (2..N, plus singles for odd N).
+                             # List 1 explicitly to allow single seats for any N.
+max_singles = -1             # -1 = automatic (1 for odd N, all if 1 is listed, else 0)
+include_wheelchair = false   # also pick wheelchair (DISABLED_CLS) seats. Megabox only sells them with a
+                             # 우대 (preferential) ticket, which megabooker cannot select: keep false.
+score_csv = ""               # optional per-hall CSV (row,seat,score); overrides the geometry scores
+# geometry scores (used when score_csv is empty): distance to an ideal point
+ideal_x = 0.5                # 0 = left wall, 1 = right wall
+ideal_y = 0.67               # 0 = front row, 1 = back row
+x_weight = 0.5               # horizontal distance weight (per seat width)
+front_weight = 1.3           # per row in front of the ideal point
+back_weight = 1.0            # per row behind it
+distance_exponent = 1.6
+aisle_bonus = 0.5            # points for seats right beside an aisle (negative = avoid aisles)
+
+[booking]
+auto_buy_top = 60            # pay automatically only if the arrangement is in the empty-hall top N
+                             # (the ranking page); otherwise hold and ask you. 0 = always ask.
+top_k = 50                   # candidates tried per seat-map read
+poll_interval = 2.0          # seconds between schedule polls (jittered x0.75..1.5; minimum 1)
+poll_max = 1800              # one booker process polls this long, then the supervisor restarts it
+max_attempts = 30            # hold attempts before giving up
+queue_timeout = 3600         # NetFunnel waiting-room / seat-map timeout, seconds
+
+[payment]
+mode = "stop"                # stop = hold the seats and ask you (rescue mode)
+                             # joongangpay = pay with the card registered in JoongAng Pay
+auto_pin = true              # joongangpay: type the 6-digit PIN from state/japay_pin on the keypad
+                             # (one attempt). false = stop at the PIN popup and ask you (rescue).
+
+[alerts]
+service = "none"             # none | pushover | ntfy
+ntfy_server = "https://ntfy.sh"
+ntfy_topic = ""              # long random topic name; anyone who knows it can read your alerts

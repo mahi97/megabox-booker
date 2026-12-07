@@ -1,0 +1,23 @@
+# runtime state: login session, PIN, alert keys, logs, screenshots, markers
+state/
+*.log
+*.png
+!docs/*.png
+# personal config (config.example.toml is the template)
+config.toml
+*.local.toml
+.megabox_creds
+japay_pin
+pushover.json
+ntfy.json
+auth.json
+# python / tooling
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+ranking.html
+.ruff_cache/
