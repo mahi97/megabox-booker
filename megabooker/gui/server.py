@@ -41,6 +41,7 @@ class App:
         self.config_path = Path(config_path)
         self.lan = lan
         self._theaters = (0.0, None)
+        self._cache = {}
         self._rank_cache = {}
 
     # ------------------------------------------------------------- spawning --
@@ -132,6 +133,53 @@ class App:
             "shows": [{k: x.get(k) for k in ("playSchdlNo", "movieNm", "theabExpoNm", "playStartTime",
                                              "restSeatCnt", "totSeatCnt")} for x in shows],
         }
+
+    def _cached(self, key, ttl, fn):
+        t, v = self._cache.get(key, (0.0, None))
+        if v is None or time.time() - t > ttl:
+            v = fn()
+            self._cache[key] = (time.time(), v)
+        return v
+
+    def movies(self, q="", kind="all", page=1):
+        """Now showing + coming soon (incl. titles whose showtimes are not published yet)."""
+        q = q.strip()[:40]
+        kinds = ["now", "soon"] if kind == "all" else [kind]
+        lists = [self._cached(("movies", k, q, page), 600, lambda k=k: net.movie_list(k, q, page)) for k in kinds]
+        return {"movies": net.merge_movies(*[x["movies"] for x in lists]),
+                "total": {k: x["total"] for k, x in zip(kinds, lists)}, "page": page}
+
+    def dates(self, brch_no=""):
+        """Every date from today to +60 days; those already showing at the theater are marked."""
+        from datetime import date, timedelta
+        today = date.today()
+        on_sale = set()
+        if re.fullmatch(r"\d{4}", brch_no or ""):
+            m = self._cached(("sched", brch_no, today.strftime("%Y%m%d")), 300,
+                             lambda: net.fetch_schedule_raw(brch_no, today.strftime("%Y%m%d")))
+            on_sale = {d["playDe"] for d in m.get("movieFormDeList") or [] if d.get("formAt") == "Y"}
+        out = []
+        for i in range(61):
+            d = (today + timedelta(days=i)).strftime("%Y%m%d")
+            out.append({"date": f"{d[:4]}-{d[4:6]}-{d[6:]}", "has_shows": d in on_sale})
+        return {"dates": out}
+
+    def halls(self, brch_no):
+        """Hall-filter presets plus the hall names seen at this theater in the next few days."""
+        if not re.fullmatch(r"\d{4}", brch_no or ""):
+            return {"error": "brch_no must be 4 digits"}
+        today = time.strftime("%Y%m%d")
+        m = self._cached(("sched", brch_no, today), 300, lambda: net.fetch_schedule_raw(brch_no, today))
+        days = [d["playDe"] for d in m.get("movieFormDeList") or [] if d.get("formAt") == "Y"][:3] or [today]
+        seen = {}
+        for d in days:
+            mm = m if d == today else self._cached(("sched", brch_no, d), 300, lambda d=d: net.fetch_schedule_raw(brch_no, d))
+            for x in mm.get("movieFormList") or []:
+                name = net.html.unescape(x.get("theabExpoNm") or "").strip()
+                if name:
+                    seen[name] = x.get("theabKindCd") or ""
+        return {"presets": list(C.HALL_FILTERS),
+                "seen": [{"name": n, "kind": k, "filter": hall_name_filter(n)} for n, k in sorted(seen.items())]}
 
     def rank_html(self, top=60, live=False):
         top = max(1, min(int(top), MAX_TOP))
@@ -250,6 +298,11 @@ class App:
         return {"ok": True}
 
 
+def hall_name_filter(name: str) -> str:
+    """hall.filter matching exactly one hall name (the filter sees '<name> <kind code>')."""
+    return "regex:^" + re.escape(name) + r"(\s|$)"
+
+
 def _int(v, default):
     try:
         return int(v)
@@ -332,6 +385,10 @@ def make_handler(app: App, token: str | None):
                 ("POST", "/api/secrets"): lambda: app.save_secrets(body),
                 ("GET", "/api/theaters"): lambda: app.theaters(g("q")),
                 ("GET", "/api/schedule"): lambda: app.schedule(g("brch_no"), g("date")),
+                ("GET", "/api/movies"): lambda: app.movies(g("q"), g("kind", "all") if g("kind", "all") in ("all", "now", "soon") else "all",
+                                                           max(1, min(_int(g("page", "1"), 1), 50))),
+                ("GET", "/api/dates"): lambda: app.dates(g("brch_no")),
+                ("GET", "/api/halls"): lambda: app.halls(g("brch_no")),
                 ("GET", "/rank.html"): lambda: (200, app.rank_html(_int(g("top", "60"), 60), g("live") == "1"),
                                                 "text/html; charset=utf-8"),
                 ("POST", "/api/login"): lambda: app.login_start(body),

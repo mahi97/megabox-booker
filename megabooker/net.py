@@ -150,9 +150,57 @@ def fetch_schedule_raw(brch_no: str, play_de: str) -> dict:
     return d.get("megaMap") or {}
 
 
+# ------------------------------------------------------------------ movies --
+MOVIE_LIST_PATH = "/on/oh/oha/Movie/selectMovieList.do"
+# kind -> (pageType, onairYn), as the site's /movie (박스오피스) and /movie/comingsoon (상영예정작) tabs send them
+MOVIE_KINDS = {"now": ("ticketing", "N"), "soon": ("rfilmDe", "MSC02")}
+
+
+def parse_movie_list(d: dict) -> dict:
+    out = []
+    for m in d.get("movieList") or []:
+        rd = str(m.get("rfilmDeReal") or "").strip()
+        out.append({
+            "movie_no": m.get("rpstMovieNo") or m.get("movieNo"),     # base number: matches every format
+            "title": html.unescape(m.get("movieNm") or ""),
+            "release": f"{rd[:4]}-{rd[4:6]}-{rd[6:8]}" if len(rd) == 8 else (m.get("rfilmDe") or "").replace(".", "-"),
+            "rating": m.get("admisClassNm") or "",
+            "bookable": (m.get("bokdAbleYn") or m.get("bokdAbleAt")) == "Y",
+            "status": m.get("movieStatNm") or ("상영예정" if m.get("movieStatCd") == "MSC02" else "상영중"),
+            "has_schedule": m.get("schdlYn") == "Y",
+        })
+    total = int(d.get("totCnt") or ((d.get("movieList") or [{}])[0].get("totCnt") or len(out)))
+    return {"total": total, "movies": out}
+
+
+def movie_list(kind: str = "now", query: str = "", page: int = 1, per_page: int = 60) -> dict:
+    """Movies from the site's own movie pages. kind: 'now' (box office, bookable) or 'soon'
+    (coming soon: pre-sales and not-yet-bookable titles). Returns {"total", "page", "movies": [
+    {"movie_no" (base/rpst number), "title", "release" YYYY-MM-DD, "rating", "bookable", "status",
+    "has_schedule"}]}."""
+    page_type, onair = MOVIE_KINDS[kind]
+    d = post_json(MOVIE_LIST_PATH, {"currentPage": str(page), "recordCountPerPage": str(per_page),
+                                    "pageType": page_type, "ibxMovieNmSearch": query, "onairYn": onair,
+                                    "specialType": "", "specialYn": "N"}, referer=BASE + "/movie")
+    r = parse_movie_list(d)
+    r["page"] = page
+    return r
+
+
+def merge_movies(*lists) -> list[dict]:
+    """Merge 'now' and 'soon' lists, one entry per movie_no, sorted by release date."""
+    seen = {}
+    for lst in lists:
+        for m in lst:
+            seen.setdefault(m["movie_no"], m)
+    return sorted(seen.values(), key=lambda m: (m["release"] or "9999", m["title"]))
+
+
 def movie_matches(show: dict, title: str = "", movie_no: str = "") -> bool:
+    """movie_no matches the schedule row's rpstMovieNo (base number from the movie list: every
+    format - 2D, Dolby, Infinity Vision, dubbed ...) or, as a fallback, its format-specific movieNo."""
     if movie_no:
-        return show.get("movieNo") == movie_no or show.get("rpstMovieNo") == movie_no
+        return show.get("rpstMovieNo") == movie_no or show.get("movieNo") == movie_no
     t = norm_text(title)
     return bool(t) and (t in norm_text(show.get("movieNm") or "") or t in norm_text(show.get("movieEngNm") or ""))
 

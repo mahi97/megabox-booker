@@ -72,6 +72,27 @@ Other methods: `--method naver-qr`, `--method naver-otp` (being retired by Naver
 `megabooker keepalive` (started by `arm`) refreshes the session every 10 minutes and alerts you if
 it is lost.
 
+## Choosing a movie before tickets open
+
+The usual case is arming **before** a film's showtimes are published. You don't have to guess
+names or numbers:
+
+- `megabooker setup` (terminal) and the web UI's Setup page list movies from the site's own
+  movie pages: **now showing** (박스오피스, bookable) and **coming soon** (상영예정작, including
+  pre-sales and titles without any showtimes yet), with release date and rating, and a search box.
+- Picking a movie pins `movie.movie_no` to its base number from that list. Schedule rows carry a
+  format-specific `movieNo` (e.g. `26078720` for a Dolby showing) plus the base number as
+  `rpstMovieNo` (`26078700`); the booker matches `movie_no` against `rpstMovieNo` first (so one
+  pin covers 2D, Dolby, Infinity Vision, dubbed/subtitled versions) and `movieNo` as a fallback
+  (pin a format-specific number to book only that format).
+- Dates: any day from today to +60 days; days that already have showtimes at your theater are
+  marked. The configured date does not need to be on sale yet.
+- Hall filter: the presets plus every hall name seen at your theater in the next few days (one
+  click makes an exact-name filter); `regex:` stays available.
+- Everything can still be typed by hand. A typed title keyword must be at least 2 characters and
+  must match only one movie once showtimes appear, otherwise the booker stops and lists the
+  candidates.
+
 ## Config reference
 
 See [`config.example.toml`](config.example.toml); every key is commented. Summary:
