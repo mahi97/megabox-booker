@@ -26,6 +26,9 @@ Everything is driven by one config file, through the CLI or a small local web UI
 
 ## Install (Linux, macOS, Windows)
 
+Testing on a new machine? Follow [docs/TESTING.md](docs/TESTING.md): a step-by-step acceptance test written so an AI agent or a person can run it.
+
+
 Python 3.11+ is required.
 
 ```bash

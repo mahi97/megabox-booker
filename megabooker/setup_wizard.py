@@ -85,7 +85,7 @@ def pick_dates(cfg, on_sale):
     print("dates marked * already have showtimes at this theater")
     chosen = []
     while True:
-        r = choose("add a date", days[:31], lambda d: d + (" *" if d.replace("-", "") in on_sale else ""),
+        r = choose("add a date", days, lambda d: d + (" *" if d.replace("-", "") in on_sale else ""),
                    manual="YYYY-MM-DD (up to +60 days), or 'done'", default="done" if chosen else None)
         if r == "done":
             break

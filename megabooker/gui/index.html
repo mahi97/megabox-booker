@@ -115,7 +115,7 @@ function getf(id){const [_,sec,...k]=id.split('_');return [sec,k.join('_')];}
 async function loadCfg(){const j=await api('/api/config');CFG=j.config;
  for(const id of FIELDS){const [s,k]=getf(id);let v=CFG[s]?.[k];if(Array.isArray(v))v=v.join(',');$(id).value=v??'';}
  $('secstate').textContent=`PIN saved: ${j.secrets.pin_saved?'yes':'no'} · Pushover keys saved: ${j.secrets.pushover_saved?'yes':'no'}`;
- $('saveres').innerHTML=j.errors.length?'<span class="err">'+j.errors.map(esc).join('<br>')+'</span>':'';
+ if(j.errors.length)$('saveres').innerHTML='<span class="err">'+j.errors.map(esc).join('<br>')+'</span>';
  if(CFG.theater.brch_no){$('thinfo').textContent=`current: ${CFG.theater.name} (${CFG.theater.brch_no})`;loadSched(CFG.theater.brch_no);}}
 function collect(){const c=JSON.parse(JSON.stringify(CFG));
  for(const id of FIELDS){const [s,k]=getf(id);const old=CFG[s][k];let v=$(id).value;
