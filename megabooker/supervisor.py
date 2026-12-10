@@ -34,6 +34,11 @@ from .common import IS_WINDOWS, P, child_env, ensure_state_dir, log, read_json, 
 
 
 # ------------------------------------------------------------------- locking --
+# Windows byte-range locks block reads of the locked bytes, so lock one byte far past the
+# pid text (locking beyond EOF is allowed) to keep the pid readable for `status`/the GUI.
+WIN_LOCK_OFFSET = 1 << 20
+
+
 class FileLock:
     """Non-blocking exclusive lock held for the life of the process."""
 
@@ -47,7 +52,7 @@ class FileLock:
         try:
             if IS_WINDOWS:
                 import msvcrt
-                self.fh.seek(0)
+                self.fh.seek(WIN_LOCK_OFFSET)
                 msvcrt.locking(self.fh.fileno(), msvcrt.LK_NBLCK, 1)
             else:
                 import fcntl
@@ -68,7 +73,7 @@ class FileLock:
         try:
             if IS_WINDOWS:
                 import msvcrt
-                self.fh.seek(0)
+                self.fh.seek(WIN_LOCK_OFFSET)
                 msvcrt.locking(self.fh.fileno(), msvcrt.LK_UNLCK, 1)
             else:
                 import fcntl
