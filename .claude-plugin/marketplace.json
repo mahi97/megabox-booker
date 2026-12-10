@@ -1,0 +1,24 @@
+{
+  "name": "megabooker",
+  "owner": {
+    "name": "mahi97",
+    "url": "https://github.com/mahi97"
+  },
+  "metadata": {
+    "description": "The megabooker plugin: skills for setting up, rescuing and contributing to megabooker."
+  },
+  "plugins": [
+    {
+      "name": "megabooker",
+      "source": "./",
+      "description": "Skills for megabooker (Megabox auto-booker): setup, rescue/troubleshooting, contributing.",
+      "version": "0.1.0",
+      "author": { "name": "mahi97" },
+      "homepage": "https://github.com/mahi97/megabox-booker",
+      "repository": "https://github.com/mahi97/megabox-booker",
+      "license": "MIT",
+      "keywords": ["megabox", "booking", "skills"],
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "megabooker",
+  "version": "0.1.0",
+  "description": "Agent skills for megabooker, a personal-use Megabox (Korea) auto-booker: guided setup for non-technical users, release-day rescue and troubleshooting, and contributing (tests, secret scan, new providers).",
+  "author": {
+    "name": "mahi97",
+    "url": "https://github.com/mahi97"
+  },
+  "homepage": "https://github.com/mahi97/megabox-booker",
+  "repository": "https://github.com/mahi97/megabox-booker",
+  "license": "MIT",
+  "icon": "docs/images/logo-256.png",
+  "keywords": [
+    "megabox",
+    "메가박스",
+    "movie-tickets",
+    "booking",
+    "korea",
+    "seat-selection",
+    "skills",
+    "codex"
+  ]
+}
