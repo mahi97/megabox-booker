@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Megabooker Picture Guide</title>
+<link rel="icon" type="image/svg+xml" href="images/logo.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 /* Layout: one reading column like a printed cinema programme; each step is a numbered "ticket stub" card with its picture full-width underneath. */
@@ -23,6 +24,7 @@
 *,*::before,*::after{box-sizing:border-box} img{max-width:100%}
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 var(--body); }
 .wrap { max-width: 860px; margin: 0 auto; padding-block: 44px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 40px; }
+.logo { display: block; width: 72px; height: 72px; margin: 0 0 14px; }
 .eyebrow { font: 700 12px var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
 h1 { font: 800 clamp(36px, 7vw, 60px)/1 var(--disp); margin: 10px 0 14px; text-wrap: balance; letter-spacing: -.01em; }
 h2 { font: 800 clamp(24px, 4vw, 32px)/1.15 var(--disp); margin: 0 0 6px; text-wrap: balance; }
@@ -60,6 +62,7 @@ a { color: var(--accent); }
 
 <div class="wrap">
   <header>
+    <img class="logo" src="images/logo.svg" width="72" height="72" alt="Megabooker logo">
     <div class="eyebrow">Megabox ticket helper · picture guide</div>
     <h1>Get the seats you want, the second tickets open</h1>
     <p class="lede">Megabooker waits on your computer for a Megabox showing to go on sale. When it does, it picks the best seats for your group, holds them in about 2 seconds, pays (if you want), and rings your phone. You set it up once in about 10 minutes.</p>
