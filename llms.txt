@@ -1,0 +1,30 @@
+# megabooker
+
+> Personal-use auto-booker for Megabox (메가박스, Korea): waits for a release, ranks and holds the best seats for up to 8 people in any hall, then pays with JoongAng Pay or keeps the hold and alerts the user's phone. One booking per run, one account. Python 3.11+, Playwright, local web UI; extensible to other cinemas through a provider interface.
+
+Megabox's terms of service prohibit automated booking; this project is for personal, educational use only. Agents must follow the hard safety rules in AGENTS.md (no payment without the user's explicit yes, PINs typed by the user, never expose the state/ folder).
+
+## Docs for users
+
+- [README](README.md): overview, quick start, where to go next
+- [Illustrated guide](docs/GUIDE.md): step-by-step for non-technical users, with screenshots
+- [Guide as a web page](docs/guide.html): the same guide, standalone HTML
+- [Testing on a new PC](docs/TESTING.md): acceptance test for people or agents
+
+## Docs for agents
+
+- [AGENTS.md](AGENTS.md): canonical agent instructions, commands per OS, layout, safety rules
+- [CLAUDE.md](CLAUDE.md): Claude Code notes (plugin and skill names)
+- [Setup skill](skills/megabooker-setup/SKILL.md): guide a user from install to arming
+- [Rescue skill](skills/megabooker-rescue/SKILL.md): alarms, holds, errors, re-login, cancel
+- [Contribute skill](skills/megabooker-contribute/SKILL.md): tests, secret scan, PR policy
+- [Contributing](CONTRIBUTING.md): what is accepted and rejected, live-test evidence
+- [Extending](docs/EXTENDING.md): provider interface for other cinemas and reservation sites
+
+## Reference
+
+- [Full reference](docs/REFERENCE.md): config, ranking, running, web UI, safety design, exit codes, limitations, disclaimer
+- [Example config](config.example.toml): every key, commented
+- [Provider interface](megabooker/providers/base.py): abstract methods a new site implements
+- [Security policy](SECURITY.md): private reporting; never post the state folder
+- [Plugin manifest](.claude-plugin/plugin.json) and [marketplace](.claude-plugin/marketplace.json)
