@@ -24,6 +24,8 @@ PAYMENT_MODES = ("stop", "joongangpay")
 ALERT_SERVICES = ("none", "pushover", "ntfy")
 TICKET_TYPES = {"adult": "성인", "youth": "청소년", "senior": "경로"}   # key -> Megabox ticketTypeName
 MAX_TICKETS = 8
+# top-level keys (before any [section]); provider = which booking site (see docs/EXTENDING.md)
+TOP_LEVEL = {"provider": "megabox"}
 
 DEFAULTS = {
     "theater": {"name": "", "brch_no": ""},
@@ -61,8 +63,9 @@ def norm_date(d) -> str:
 
 def merge_defaults(raw: dict) -> dict:
     cfg = copy.deepcopy(DEFAULTS)
+    cfg.update(copy.deepcopy(TOP_LEVEL))
     for sec, vals in (raw or {}).items():
-        if sec not in cfg:
+        if sec in TOP_LEVEL or sec not in cfg:
             cfg[sec] = vals
             continue
         if isinstance(vals, dict):
@@ -76,6 +79,8 @@ def validate(cfg: dict) -> list[str]:
     """Return a list of human-readable problems (empty = valid)."""
     errs = []
     for sec in cfg:
+        if sec in TOP_LEVEL:
+            continue
         if sec not in DEFAULTS:
             errs.append(f"unknown section [{sec}] (known: {', '.join(DEFAULTS)})")
             continue
@@ -85,6 +90,7 @@ def validate(cfg: dict) -> list[str]:
         for k in cfg[sec]:
             if k not in DEFAULTS[sec]:
                 errs.append(f"unknown key {sec}.{k} (known: {', '.join(DEFAULTS[sec])})")
+    errs += validate_provider(cfg.get("provider", TOP_LEVEL["provider"]))
     if errs:
         return errs
     th, mv, hl, sh, tk, st, bk, pm, al = (cfg[s] for s in DEFAULTS)
@@ -97,6 +103,8 @@ def validate(cfg: dict) -> list[str]:
     elif not str(mv["movie_no"]).strip() and len(str(mv["title"]).strip()) < 2:
         errs.append("movie.title must be at least 2 characters (or set movie.movie_no)")
     for sec, vals in cfg.items():
+        if sec in TOP_LEVEL:
+            continue
         for k, v in vals.items():
             for item in (v if isinstance(v, list) else [v]):
                 if isinstance(item, str) and re.search(r"[\x00-\x1f\x7f]", item):
@@ -184,6 +192,13 @@ def validate(cfg: dict) -> list[str]:
     return errs
 
 
+def validate_provider(name) -> list[str]:
+    from .providers import available
+    if not isinstance(name, str) or name not in available():
+        return [f"provider must be one of {', '.join(available())}, got {name!r}"]
+    return []
+
+
 def ticket_counts(cfg) -> dict[str, int]:
     return {k: int(cfg["tickets"].get(k, 0)) for k in TICKET_TYPES if int(cfg["tickets"].get(k, 0)) > 0}
 
@@ -254,6 +269,9 @@ def _toml_value(v):
 
 def dumps(cfg: dict) -> str:
     out = ["# megabooker config (written by megabooker). See config.example.toml for comments.", ""]
+    for k, default in TOP_LEVEL.items():
+        out.append(f"{k} = {_toml_value(cfg.get(k, default))}")
+    out.append("")
     for sec in DEFAULTS:
         out.append(f"[{sec}]")
         for k in DEFAULTS[sec]:

@@ -22,7 +22,7 @@ test = ["pytest>=8"]
 megabooker = "megabooker.cli:main"
 
 [tool.setuptools]
-packages = ["megabooker", "megabooker.gui"]
+packages = ["megabooker", "megabooker.gui", "megabooker.providers"]
 
 [tool.setuptools.package-data]
 megabooker = ["data/*.npz", "data/halls/*.csv"]

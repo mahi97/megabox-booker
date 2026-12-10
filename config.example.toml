@@ -1,6 +1,9 @@
 # megabooker configuration (TOML). Copy to config.toml and edit, or run `megabooker setup`
 # (terminal wizard) / `megabooker gui` (web form). Validate with `megabooker doctor`.
-# Secrets never go here: the PIN and Pushover keys live in state/ (see README).
+# Secrets never go here: the PIN and Pushover keys live in state/ (see docs/REFERENCE.md).
+
+# Booking site. Only "megabox" exists today; see docs/EXTENDING.md to add one.
+provider = "megabox"
 
 [theater]
 name = "대전신세계"          # fuzzy-matched against https://www.megabox.co.kr/theater/list
