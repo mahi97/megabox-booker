@@ -4,7 +4,7 @@ A personal-use auto-booker for **Megabox** (메가박스, Korea). It waits for a
 best seats for your group in any hall, holds them and (optionally) pays with JoongAng Pay,
 typing the PIN on the randomised keypad. If anything is unusual it keeps the hold alive and asks you.
 
-**New here? Start with the [illustrated guide](docs/GUIDE.md)** (plain language, with screenshots and short videos).
+**New here? Start with the [illustrated guide](docs/GUIDE.md)** (plain language, with screenshots and short videos). After downloading the project you can also open `docs/guide.html` in your browser for the same guide as a web page.
 
 > **Disclaimer - read this first.** Megabox's terms of service prohibit automated booking and
 > macro programs. This project exists for personal, educational use only. You are solely
