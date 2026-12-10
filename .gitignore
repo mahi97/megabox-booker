@@ -3,6 +3,7 @@ state/
 *.log
 *.png
 !docs/*.png
+!docs/images/*.png
 # personal config (config.example.toml is the template)
 config.toml
 *.local.toml
