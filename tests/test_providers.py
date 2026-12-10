@@ -154,3 +154,15 @@ def test_megabox_booking_methods_delegate(monkeypatch):
     assert prov.verify_payment(Run(object()), sel) == (True, "ok H10-H11")
     assert prov.verify_payment(Run(None), sel) == (False, "payment frame not found")
     assert prov.pay(Run(object()), sel, auto_pin=False)[0] == "pin_required"
+
+
+def test_network_guard_blocks_outside_hosts():
+    import os
+    import socket
+    if os.environ.get("MEGABOOKER_ALLOW_NETWORK") == "1":
+        pytest.skip("network guard disabled")
+    from conftest import NetworkBlocked
+    with pytest.raises(NetworkBlocked):
+        socket.create_connection(("www.megabox.co.kr", 443), timeout=1)
+    with pytest.raises(NetworkBlocked):
+        net.fetch_schedule_raw("0028", "20261220")
