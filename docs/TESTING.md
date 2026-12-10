@@ -16,6 +16,9 @@ should see, and what to do if it fails.
 >    fixes against the live site.
 > 5. Keep live traffic small: the steps below make a few dozen requests in total.
 
+Background: [REFERENCE.md](REFERENCE.md) (every command, config key, exit code); agents also
+read [AGENTS.md](../AGENTS.md) and can use the `megabooker-setup` / `megabooker-rescue` skills.
+
 Commands are written as `megabooker …`. Use the venv's copy:
 
 | OS | Command prefix |

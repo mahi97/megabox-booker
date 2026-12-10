@@ -98,7 +98,7 @@ def die(code: int, msg: str):
 
 def chmod_private(path: Path, mode: int = 0o600):
     """chmod 600/700. No-op on Windows (NTFS ACLs: files in your user profile are already private
-    to your account; see README)."""
+    to your account; see docs/REFERENCE.md)."""
     if IS_WINDOWS:
         return
     try:

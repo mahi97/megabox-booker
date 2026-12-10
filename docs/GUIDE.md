@@ -249,7 +249,7 @@ payment", or the price looked unusual, or the PIN did not work. Your alarm then 
 - **You can cancel for free until 20 minutes before the show.** Cancel on the Megabox website
   or app, or in the terminal, for example `megabooker cancel F19 2026.12.20` (a seat and the date).
 - megabooker will not book again by itself. If you want another booking later, ask someone
-  technical to reset it (it is in the README, "Safety design").
+  technical to reset it (see [Safety design](REFERENCE.md#safety-design) in the reference).
 
 ---
 
@@ -275,5 +275,6 @@ Earliest start 17:00, Latest start 23:00) and save.
 
 **I see "not logged in" in the Dashboard or in doctor.** Do the Login step again.
 
-**Where can I read more?** The [README](../README.md) has every detail, and
-[TESTING.md](TESTING.md) has a step-by-step test for a new computer.
+**Where can I read more?** The [reference](REFERENCE.md) has every detail,
+[TESTING.md](TESTING.md) has a step-by-step test for a new computer, and the
+[README](../README.md) links to everything else (AI agents, contributing, other cinemas).
